@@ -1,0 +1,8 @@
+{
+  "name": "Ibn Ismail | Tech",
+  "description": "Официальный сайт приложений разработчика Ibn Ismail | Tech: «Хисн аль-Муслим» и «Знаток Исляма» — викторины, Коран и хадисы.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
