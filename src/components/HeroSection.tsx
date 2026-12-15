@@ -9,34 +9,32 @@ interface HeroSectionProps {
 
 function AnimatedMetricValue({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.45 });
+  const isInView = useInView(ref, { once: true, amount: 0.15 });
   const prefersReducedMotion = useReducedMotion();
-  const parts = value.match(/^(\d+)(?:\s*\/\s*(\d+))?$/);
 
   const [display, setDisplay] = useState(() => {
-    if (prefersReducedMotion || !parts) return value;
-    return parts[2] ? '0 / 0' : '0';
+    if (prefersReducedMotion) return value;
+    const match = value.match(/^(\d+)(?:\s*\/\s*(\d+))?$/);
+    if (!match) return value;
+    return match[2] ? '0 / 0' : '0';
   });
 
   useEffect(() => {
-    if (prefersReducedMotion) {
-      setDisplay(value);
-      return;
-    }
+    const match = value.match(/^(\d+)(?:\s*\/\s*(\d+))?$/);
 
-    if (!parts) {
+    if (prefersReducedMotion || !match) {
       setDisplay(value);
       return;
     }
 
     if (!isInView) return;
 
-    const firstTarget = parseInt(parts[1], 10);
-    const secondTarget = parts[2] ? parseInt(parts[2], 10) : null;
+    const firstTarget = parseInt(match[1], 10);
+    const secondTarget = match[2] ? parseInt(match[2], 10) : null;
 
     const controls = animate(0, 1, {
-      duration: 1.35,
-      delay: 0.12,
+      duration: 1.25,
+      delay: 0.15,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (progress) => {
         const currentFirst = Math.round(firstTarget * progress);
@@ -47,12 +45,19 @@ function AnimatedMetricValue({ value }: { value: string }) {
           setDisplay(String(currentFirst));
         }
       },
+      onComplete: () => {
+        setDisplay(value);
+      },
     });
 
     return () => controls.stop();
-  }, [value, isInView, prefersReducedMotion, parts]);
+  }, [value, isInView, prefersReducedMotion]);
 
-  return <span ref={ref}>{display}</span>;
+  return (
+    <span ref={ref} className="inline-block">
+      {display}
+    </span>
+  );
 }
 
 export function HeroSection({ onOpenInstallModal }: HeroSectionProps) {
